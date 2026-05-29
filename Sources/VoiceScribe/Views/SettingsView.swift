@@ -111,27 +111,28 @@ struct APISettingsTab: View {
 
     var body: some View {
         Form {
-            Section {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "info.circle")
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 2)
-                    Text("VoiceScribe uses OpenAI for both transcription (Whisper) and grammar formatting (GPT-4o mini). One key covers both.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
             Section("OpenAI API Key") {
                 HStack {
-                    if showKey {
-                        TextField("sk-...", text: $appState.openAIAPIKey)
-                    } else {
-                        SecureField("sk-...", text: $appState.openAIAPIKey)
+                    Group {
+                        if showKey {
+                            TextField("sk-...", text: $appState.openAIAPIKey)
+                        } else {
+                            SecureField("sk-...", text: $appState.openAIAPIKey)
+                        }
                     }
+                    .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
+
                     Button(showKey ? "Hide" : "Show") { showKey.toggle() }
                         .buttonStyle(.borderless)
                 }
+
+                HStack(spacing: 6) {
+                    Image(systemName: "info.circle")
+                    Text("Used for both transcription (Whisper) and formatting (GPT-4o mini). One key covers both.")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
                 Link("Get your API key at platform.openai.com",
                      destination: URL(string: "https://platform.openai.com/api-keys")!)
@@ -139,11 +140,12 @@ struct APISettingsTab: View {
             }
 
             Section("Formatting Model") {
-                Picker("Model", selection: $appState.formatterModel) {
+                Picker("", selection: $appState.formatterModel) {
                     Text("GPT-4o mini (recommended — fast & cheap)").tag("gpt-4o-mini")
                     Text("GPT-4o (higher quality, costs more)").tag("gpt-4o")
                 }
                 .pickerStyle(.radioGroup)
+                .labelsHidden()
                 Text("Whisper always uses whisper-1 regardless of this setting.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
